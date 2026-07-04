@@ -1,0 +1,26 @@
+name: 'ComplyLayer Code Scan'
+description: 'Scan your codebase for AI usage (deps, endpoints, models, agents, deployments) — source never leaves your CI.'
+branding:
+  icon: 'shield'
+  color: 'purple'
+inputs:
+  token:
+    description: 'ComplyLayer in-pipeline scan token (store as a secret)'
+    required: true
+  api:
+    description: 'ComplyLayer API base URL'
+    required: false
+    default: 'https://app.complylayer.com'
+  path:
+    description: 'Path to scan'
+    required: false
+    default: '.'
+runs:
+  using: 'composite'
+  steps:
+    - name: Run ComplyLayer scan
+      shell: bash
+      env:
+        COMPLYLAYER_TOKEN: ${{ inputs.token }}
+        COMPLYLAYER_API: ${{ inputs.api }}
+      run: python3 "${{ github.action_path }}/complylayer_scan.py" --repo "${{ github.repository }}" --path "${{ inputs.path }}"
